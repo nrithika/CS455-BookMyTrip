@@ -1,0 +1,8 @@
+The purpose of this SRS document is to define the functional and non-functional requirements for the BookYourTrip – Ticket Booking and Management System. The system will provide an online platform where customers can search, book, and manage tickets, while service providers can list, update, and manage their services.
+1.2 Scope
+● Two main actors:
+○ Customer (Ticket Buyer)
+○ Service Provider (Transport Operator)
+● The system supports bus, train, flight, and ferry bookings.
+● AI-based features for recommendations, fraud detection, and customer support.
+● Cloud-based deployment with simulated payment and refund systems.

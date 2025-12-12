@@ -1,0 +1,261 @@
+# BookYourTrip UI spec for two roles with auth
+
+Below is a complete UI description that your coder LLM can implement directly. Scope covers Customer role and Provider role with sign in and sign up. Details align with the project architecture and SRS.  
+
+## Global UI foundations
+
+Navigation
+
+1. Top app bar with logo at left and a compact user menu at right that reveals Profile, Notifications, Help, Sign out
+2. Left rail on large screens with section icons and labels
+3. Bottom tab bar on small screens with five primary tabs
+
+System surfaces
+
+1. Toasts for success error info
+2. Non blocking banners for session expiry, network loss, read only states
+3. Slide in drawers for filters and chat
+4. Modal sheets for payments, seat selection, reschedule, cancel, refund detail
+5. Empty states with a clear single action
+6. Inline validation and inline loaders for every form field that hits a service
+
+Accessibility and performance
+
+1. Keyboard reach for all flows, visible focus, screen reader labels, high contrast theme switch
+2. First contentful paint under three seconds for search and booking
+3. All time text size responsive across mobile and desktop as required in usability and cross platform support 
+
+Security and roles
+
+1. Role based views after sign in
+2. Sensitive actions guarded by reauth gate
+3. All protected routes require authenticated session as per SRS security and RBAC notes 
+
+
+---
+
+## Customer UI
+
+### Customer home
+
+Purpose search and discovery with AI assistance and real time availability
+
+Primary zones
+
+1. Search hero with source destination date passengers and mode selector that includes bus train flight ferry as required by multi modal support 
+2. One tap filters drawer date window price range seat count transport type refundable only with apply and reset guided by filter feature 
+3. AI suggestions ribbon shows cheaper faster popular routes based on user history and preferences each with reason tags and a save action as per AI recommendations 
+4. Results list with cards
+   a. Provider name, rating, source to destination, departure arrival, duration
+   b. Price current and crossed previous if dynamic pricing changed, with a chip that states price raised or price dropped with a small info tooltip that cites demand window and seats left, aligned with dynamic pricing function and event driven architecture  
+   c. Real time seats left and waitlist state, updated via polling or websockets as per real time availability and event bus usage  
+   d. View details, Select seats
+
+### Trip detail
+
+1. Summary header route time provider rating amenities
+2. Fare breakdown base fare fees and tax
+3. Seat map
+   a. Visual grid with available occupied blocked wheelchair priority
+   b. Selecting seats updates fare in real time
+   c. Legend and clear action buttons
+   This implements seat selection requirement 
+4. Policy cards cancellation reschedule penalty rules
+5. Continue to booking button
+
+### Booking review and payment
+
+1. Passenger form
+   a. Quick pick from Family profiles for each seat
+   b. Inline edit for name id contact as per edit passenger details and family profiles 
+2. Addons insurance meals if in scope
+3. Loyalty points widget earn and redeem as per loyalty program 
+4. Price box itemized with dynamic price notice if applicable
+5. Payment modal
+   a. Card and UPI inputs are simulated
+   b. Confirm shows loader and either success or failure with retry as per payment simulation and failure retry sequence  
+6. On success show ticket with booking id and Send to email button
+7. Notifications sent through configured channels as per notifications feature and observer pattern  
+
+### Post booking management
+
+My trips
+
+1. Tabs upcoming past cancelled
+2. Each item shows trip card, QR or PNR, actions manage seats, reschedule, cancel, download receipt
+3. Trip history page offers export as PDF or CSV as per trip history requirement 
+
+Reschedule flow
+
+1. Date picker plus alternative trips list with price difference and penalty preview
+2. Summary screen with new total and penalty if any
+3. Confirm updates booking and sends notification, mirrors the sequence diagram for reschedule 
+
+Cancel flow
+
+1. Policy reminder, refund band calculator shows amount to be returned
+2. Confirm leads to refund initiated state and notification
+3. Booking moves to cancelled state as per booking and payment state diagrams 
+
+Waitlist
+
+1. For sold out trips show Join waitlist button
+2. Show position number and estimated chance
+3. Auto confirm with a hold timer when a seat frees up as per waitlist feature 
+
+Ratings and reviews
+
+1. After trip completion prompt for stars and text
+2. Display provider rating summary on listings and provider info page as required 
+
+Chat support
+
+1. Docked chat bubble across app
+2. Pre prompts for search booking refund common intents
+3. Handover to human is stub
+4. Chat uses SRS AI chatbot and AI chat agent in architecture  
+
+Notifications center
+
+1. Chronological list with filters bookings payments reschedules refunds offers
+2. Each item links to the relevant screen
+3. Mark read or mute thread as per notifications requirement and observer design  
+
+---
+
+## Provider UI
+
+### Provider home
+
+Purpose manage trips inventory pricing and see bookings and revenue
+
+Top metrics
+
+1. Active trips count seats available revenue today cancellation rate rating trend
+
+Action tiles
+
+1. Add trip
+2. Update trip
+3. Remove trip
+4. View bookings
+
+Dynamic pricing insight panel
+
+1. Current strategy with editable parameters if exposed
+2. Price adjustment events with reasons demand surge seats left time to departure
+   This reflects pricing engine and provider edit features  
+
+### Trip manager
+
+Trip list
+
+1. Table with columns route schedule mode base fare dynamic fare seats sold seats left status draft active fully booked completed cancelled
+2. Row actions view edit duplicate remove
+3. Bulk actions publish unpublish delete export
+
+Create edit trip
+
+1. Basic info route stops dates times mode vehicle type and seat layout
+2. Pricing base fare rules optional dynamic controls
+3. Availability seat map editor with blocks and holds
+4. Policies cancellation reschedule baggage if applicable
+5. Preview and publish
+   Supports add update remove trip actions and state flow for trips  
+
+Bookings board
+
+1. Kanban style columns pending payment confirmed rescheduled cancelled refunded
+2. Search by booking id passenger name date
+3. Drill in to booking detail with passenger list seat assignment and timeline
+
+Reviews and ratings
+
+1. Aggregated rating, distribution chart, latest comments
+2. Reply tool and report abuse
+   Maps to provider seeing ratings and reviews 
+
+Fraud alerts
+
+1. Alert list with severity and reason such as rapid retries unusual location mismatched names
+2. Action buttons flag escalate ignore
+   Uses AI fraud feature feeding provider awareness and admin alerts 
+
+Reports
+
+1. Daily and weekly revenue bookings occupancy cancellations reschedules
+2. Export CSV and schedule email
+   Referenced in provider activity flow summary reports 
+
+Provider profile and compliance
+
+1. Business details license uploads support contacts service types
+2. Status badges verified pending suspended
+   Covers provider onboarding requirement 
+
+Notifications in provider view
+
+1. Booking spikes, trip changes, refund processed, price recalculated
+   Tied to observer based notifications and event bus 
+
+---
+
+## Shared components across roles
+
+Search component
+
+1. Inline mode selection and smart defaults from recent searches
+2. Debounced suggestions for city names
+3. Results update with no full page reload
+   Connects to client layer and BFF as described in architecture 
+
+Seat map component
+
+1. Grid with tooltips row and column labels
+2. Reserve seats during payment pending
+3. Release on failure or timeout per state model 
+
+Payment component
+
+1. Three states initiated authorized completed failure retry
+2. Clear retry action and back to change method link
+   Matches payment state diagram and SRS payment simulation  
+
+Notification center
+
+1. Subscribes to booking created rescheduled cancelled payment success refund events
+2. Groups items by trip
+   Observer pattern and event bus are explicit in architecture 
+
+---
+
+## Error and edge states
+
+1. No results for a query show a friendly prompt to widen date or mode and surface AI suggestions that match the same route with nearby times
+2. Payment failed screen gives cause with retry and change method actions per retry flow 
+3. Overbooking prevention shows seat unavailable toast with auto refresh as required by reliability and concurrency requirements  
+4. Network loss shows offline banner, queue local actions, then sync once online to preserve state
+
+---
+
+## Notifications and messaging
+
+1. Booking confirmation cancellation reschedule refund and payment events trigger email and SMS and in app messages with timestamps and deep links, as required by the SRS 
+2. Provider updates that affect customers send broadcast messages tied to trip updated events from the sequence diagram 
+
+---
+
+## Admin mention for context only
+
+Admin screens exist for provider removal, audit logs, AI decision review, and complaints. Not part of the two role delivery but the UI above emits the necessary events and states to support those actions later, consistent with SRS admin functions and observability 
+
+---
+
+## Why this matches the spec
+
+1. Separate dashboards and role routing match the SRS feature for distinct dashboards 
+2. Every customer feature in the SRS has a screen or component named above including search, booking, payment simulation, filters, cancel, reschedule, edit passenger, seat selection, loyalty, group booking, trip history, family profiles, notifications, real time availability, waitlist, ratings, AI recommendations, chatbot, refund management, multi modal booking 
+3. Every provider feature in the SRS has a screen including onboarding, edit service, removal, dynamic pricing visibility, reviews, and fraud alerts 
+4. Dynamic pricing, event bus, and observer pattern are surfaced through live price chips, real time seats, and notifications as described in architecture diagrams and module notes 
+
+This spec is implementation ready. Next step is to map each screen to routes and component files and wire to the BFF endpoints described in your service layer.
